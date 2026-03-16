@@ -1,0 +1,29 @@
+# Ingress: webpanel.<domain> -> webpanel service.
+# TLS via cert-manager (letsencrypt-prod).
+# 2026-03: moved out of the 2020 k8s-deploy repo
+# (that repo is archived; this one is the only
+# place cluster-level yaml lives now).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: webpanel
+  namespace: prod
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/proxy-body-size: "8m"
+spec:
+  tls:
+    - hosts:
+        - webpanel.example.dev
+      secretName: webpanel-tls
+  rules:
+    - host: webpanel.example.dev
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: webpanel
+                port:
+                  number: 80
