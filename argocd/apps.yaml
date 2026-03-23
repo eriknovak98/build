@@ -1,0 +1,67 @@
+# argocd: app-of-apps with sync waves.
+# 2026-03: wave 0 = infra (manifests), wave 1 =
+# backends, wave 2 = frontends. Before this the
+# webpanel came up before polaris-api and got a
+# 502 on first boot after every deploy.
+apiVersion: v1
+kind: List
+items:
+  - apiVersion: argoproj.io/v1alpha1
+    kind: Application
+    metadata:
+      name: manifests
+      namespace: argocd
+      annotations:
+        argocd.argoproj.io/sync-wave: "0"
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/eriknovak98/kube-ops
+        path: manifests
+        targetRevision: main
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: prod
+      syncPolicy:
+        automated:
+          selfHeal: true
+  - apiVersion: argoproj.io/v1alpha1
+    kind: Application
+    metadata:
+      name: polaris-api
+      namespace: argocd
+      annotations:
+        argocd.argoproj.io/sync-wave: "1"
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/eriknovak98/kube-ops
+        path: apps/polaris-api
+        targetRevision: main
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: prod
+      syncPolicy:
+        automated:
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
+  - apiVersion: argoproj.io/v1alpha1
+    kind: Application
+    metadata:
+      name: webpanel
+      namespace: argocd
+      annotations:
+        argocd.argoproj.io/sync-wave: "2"
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/eriknovak98/kube-ops
+        path: apps/webpanel
+        targetRevision: main
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: prod
+      syncPolicy:
+        automated:
+          selfHeal: true
